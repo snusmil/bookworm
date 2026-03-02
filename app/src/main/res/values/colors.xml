@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Основная бежево-коричневая палитра -->
+    <color name="primary_color">#8B4513</color> <!-- Коричневый -->
+    <color name="secondary_color">#D2B48C</color> <!-- Бежевый -->
+    <color name="background_color">#FAF0E6</color> <!-- Светлый беж -->
+    <color name="card_background">#FFFFFF</color>
+    <color name="card_stroke">#E0D6CC</color>
+    <color name="text_primary">#3E2723</color> <!-- Темно-коричневый -->
+    <color name="text_secondary">#795548</color> <!-- Средне-коричневый -->
+    <color name="edittext_stroke">#D2B48C</color>
+    <color name="divider_color">#E0D6CC</color>
+    <color name="white">#FFFFFF</color>
+    <color name="link_color">#2196F3</color>
+
+    <!-- Для календаря -->
+    <color name="accent_green">#4CAF50</color>
+    <color name="accent_red">#F44336</color>
+    <color name="accent_orange">#FF9800</color>
+
+    <!-- Для нижнего меню -->
+    <color name="bottom_nav_icon_selected">#8B4513</color>
+    <color name="bottom_nav_icon_unselected">#795548</color>
+    <color name="bottom_nav_text_selected">#8B4513</color>
+    <color name="bottom_nav_text_unselected">#795548</color>
+</resources>
