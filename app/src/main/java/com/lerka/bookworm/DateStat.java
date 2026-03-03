@@ -4,10 +4,10 @@ import androidx.room.ColumnInfo;
 
 public class DateStat {
 
-    @ColumnInfo(name = "date")
+    @ColumnInfo(name = "reading_date")  // Изменено с "date"
     private String date;
 
-    @ColumnInfo(name = "totalMinutes")
+    @ColumnInfo(name = "total_minutes")  // Изменено с "totalMinutes"
     private long totalMinutes;
 
     public DateStat() {}

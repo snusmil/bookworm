@@ -1,17 +1,22 @@
 package com.lerka.bookworm;
 
-import androidx.recyclerview.widget.RecyclerView;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.CheckBox;
-import android.content.Context;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
 import java.util.List;
 
 public class BookAdapter extends RecyclerView.Adapter<BookAdapter.ViewHolder> {
+
     private List<Book> bookList;
     private Context context;
     private AppDatabase database;
@@ -22,53 +27,54 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.ViewHolder> {
         this.database = database;
     }
 
+    @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        // ИСПРАВЛЕННЫЙ ID ЛАЙАУТА
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_book, parent, false);
         return new ViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(ViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Book book = bookList.get(position);
 
         holder.tvTitle.setText(book.getTitle());
-        holder.tvAuthor.setText("Автор: " + book.getAuthor());
+        holder.tvAuthor.setText("Автор: " + (book.getAuthor() != null ? book.getAuthor() : "Неизвестен"));
         holder.tvGenre.setText("#" + (book.getGenre() != null ? book.getGenre() : "не указан"));
         holder.tvRating.setText("★ " + book.getRating());
         holder.cbFavorite.setChecked(book.isFavorite());
 
-        // Ограничение на количество избранных книг
-        int favoriteCount = database.bookDao().getFavoriteCount(book.getUserId());
-        holder.cbFavorite.setEnabled(book.isFavorite() || favoriteCount < 5);
+        // Обработка избранного
+        holder.cbFavorite.setOnCheckedChangeListener(null); // Убираем предыдущий listener
+        holder.cbFavorite.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                book.setFavorite(isChecked);
+                new Thread(() -> {
+                    database.bookDao().update(book);
+                }).start();
 
-        holder.cbFavorite.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isChecked && !book.isFavorite()) {
-                if (favoriteCount >= 5) {
-                    Toast.makeText(context, "Максимум 5 избранных книг", Toast.LENGTH_SHORT).show();
-                    holder.cbFavorite.setChecked(false);
-                    return;
-                }
+                Toast.makeText(context,
+                        isChecked ? "Книга добавлена в избранное" : "Книга удалена из избранного",
+                        Toast.LENGTH_SHORT).show();
             }
-            book.setFavorite(isChecked);
-            database.bookDao().update(book);
         });
 
         holder.btnDetails.setOnClickListener(v -> {
-            // Пока временно просто показываем Toast
-            Toast.makeText(context,
-                    "Детали книги: " + book.getTitle(),
-                    Toast.LENGTH_SHORT).show();
-
-            // Позже можно раскомментировать:
-            /*
+            // Показываем детали книги
             BookDetailsDialogFragment dialog = BookDetailsDialogFragment.newInstance(
-                book.getTitle(), book.getAuthor(), book.getDescription(), book.getComment());
-            dialog.show(((androidx.fragment.app.FragmentActivity) context).getSupportFragmentManager(),
-                "book_details");
-            */
+                    book.getTitle(),
+                    book.getAuthor(),
+                    book.getDescription(),
+                    book.getComment(),
+                    book.getRating()
+            );
+
+            if (context instanceof androidx.fragment.app.FragmentActivity) {
+                dialog.show(((androidx.fragment.app.FragmentActivity) context).getSupportFragmentManager(),
+                        "book_details");
+            }
         });
     }
 
@@ -88,9 +94,8 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.ViewHolder> {
         CheckBox cbFavorite;
         Button btnDetails;
 
-        public ViewHolder(View itemView) {
+        public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            // ИСПРАВЛЕННЫЕ ID ВЬЮ
             tvTitle = itemView.findViewById(R.id.tvTitle);
             tvAuthor = itemView.findViewById(R.id.tvAuthor);
             tvGenre = itemView.findViewById(R.id.tvGenre);

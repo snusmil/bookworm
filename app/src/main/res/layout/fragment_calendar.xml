@@ -7,26 +7,47 @@
     android:background="@color/background_color">
 
     <TextView
+        android:id="@+id/tvMonthYear"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Календарь прогресса"
-        android:textSize="24sp"
+        android:text="Март 2026"
+        android:textSize="20sp"
         android:textStyle="bold"
         android:textColor="@color/text_primary"
         android:gravity="center"
-        android:layout_marginBottom="20dp"
         android:padding="12dp"
-        android:background="@drawable/card_background"/>
+        android:background="@drawable/card_background"
+        android:layout_marginBottom="16dp"/>
 
-    <CalendarView
-        android:id="@+id/calendarView"
+    <!-- Дни недели -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="20dp"
-        android:background="@drawable/card_background"
-        android:weekDayTextAppearance="@style/CalendarWeekDay"
-        android:dateTextAppearance="@style/CalendarDate"
-        android:theme="@style/CalendarTheme"/>
+        android:orientation="horizontal"
+        android:padding="8dp"
+        android:background="@drawable/card_background">
+
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="ПН" android:gravity="center" android:textColor="@color/primary_color" android:textStyle="bold"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="ВТ" android:gravity="center" android:textColor="@color/primary_color" android:textStyle="bold"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="СР" android:gravity="center" android:textColor="@color/primary_color" android:textStyle="bold"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="ЧТ" android:gravity="center" android:textColor="@color/primary_color" android:textStyle="bold"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="ПТ" android:gravity="center" android:textColor="@color/primary_color" android:textStyle="bold"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="СБ" android:gravity="center" android:textColor="@color/primary_color" android:textStyle="bold"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="ВС" android:gravity="center" android:textColor="@color/primary_color" android:textStyle="bold"/>
+    </LinearLayout>
+
+    <!-- Календарь (GridView) -->
+    <GridView
+        android:id="@+id/gridViewCalendar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:numColumns="7"
+        android:verticalSpacing="4dp"
+        android:horizontalSpacing="4dp"
+        android:padding="8dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/card_background"/>
 
     <!-- Легенда -->
     <LinearLayout
@@ -36,58 +57,63 @@
         android:gravity="center"
         android:layout_marginBottom="16dp"
         android:padding="12dp"
-        android:background="@drawable/card_background">
+        android:background="@drawable/card_background"
+        android:weightSum="3">
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:orientation="horizontal"
-            android:layout_marginRight="20dp">
+            android:gravity="center">
 
             <View
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
                 android:background="@drawable/circle_green"
-                android:layout_marginRight="8dp"/>
+                android:layout_marginEnd="4dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Цель выполнена"
+                android:text="Цель"
                 android:textSize="12sp"
                 android:textColor="@color/text_secondary"/>
         </LinearLayout>
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:orientation="horizontal"
-            android:layout_marginRight="20dp">
+            android:gravity="center">
 
             <View
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
                 android:background="@drawable/circle_orange"
-                android:layout_marginRight="8dp"/>
+                android:layout_marginEnd="4dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Читали, но цель не выполнена"
+                android:text="Читали"
                 android:textSize="12sp"
                 android:textColor="@color/text_secondary"/>
         </LinearLayout>
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center">
 
             <View
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
                 android:background="@drawable/circle_gray"
-                android:layout_marginRight="8dp"/>
+                android:layout_marginEnd="4dp"/>
 
             <TextView
                 android:layout_width="wrap_content"

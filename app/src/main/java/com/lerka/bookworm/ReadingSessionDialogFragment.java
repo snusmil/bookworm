@@ -14,6 +14,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
+import androidx.fragment.app.Fragment;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -76,16 +77,12 @@ public class ReadingSessionDialogFragment extends DialogFragment {
         // Устанавливаем время окончания на 1 час позже
         endCalendar.add(Calendar.HOUR_OF_DAY, 1);
 
-        // Если время окончания перешло на следующий день, корректируем
-        if (endCalendar.get(Calendar.DAY_OF_YEAR) != startCalendar.get(Calendar.DAY_OF_YEAR)) {
-            endCalendar.setTime(startCalendar.getTime());
-            endCalendar.add(Calendar.HOUR_OF_DAY, 1);
-        }
-
         updateTimeDisplays();
     }
 
     private void showTimePicker(final boolean isStartTime) {
+        if (getContext() == null) return;
+
         Calendar calendar = isStartTime ? startCalendar : endCalendar;
 
         TimePickerDialog timePickerDialog = new TimePickerDialog(
@@ -112,17 +109,19 @@ public class ReadingSessionDialogFragment extends DialogFragment {
         if (changedStart) {
             // Если изменили время начала, проверяем что конец после начала
             if (endCalendar.before(startCalendar)) {
-                endCalendar.setTime(startCalendar.getTime());
+                endCalendar.setTimeInMillis(startCalendar.getTimeInMillis());
                 endCalendar.add(Calendar.HOUR_OF_DAY, 1);
             }
         } else {
             // Если изменили время окончания, проверяем что оно после начала
             if (endCalendar.before(startCalendar)) {
-                Toast.makeText(getContext(),
-                        "Время окончания должно быть позже времени начала",
-                        Toast.LENGTH_SHORT).show();
+                if (getContext() != null) {
+                    Toast.makeText(getContext(),
+                            "Время окончания должно быть позже времени начала",
+                            Toast.LENGTH_SHORT).show();
+                }
 
-                endCalendar.setTime(startCalendar.getTime());
+                endCalendar.setTimeInMillis(startCalendar.getTimeInMillis());
                 endCalendar.add(Calendar.HOUR_OF_DAY, 1);
             }
         }
@@ -132,41 +131,47 @@ public class ReadingSessionDialogFragment extends DialogFragment {
         long durationHours = durationMillis / (1000 * 60 * 60);
 
         if (durationHours >= 24) {
-            Toast.makeText(getContext(),
-                    "Максимальная длительность сессии - 24 часа",
-                    Toast.LENGTH_SHORT).show();
+            if (getContext() != null) {
+                Toast.makeText(getContext(),
+                        "Максимальная длительность сессии - 24 часа",
+                        Toast.LENGTH_SHORT).show();
+            }
 
-            endCalendar.setTime(startCalendar.getTime());
+            endCalendar.setTimeInMillis(startCalendar.getTimeInMillis());
             endCalendar.add(Calendar.HOUR_OF_DAY, 23);
             endCalendar.set(Calendar.MINUTE, 59);
         }
     }
 
     private void updateTimeDisplays() {
-        tvStartTime.setText(TIME_FORMAT.format(startCalendar.getTime()));
-        tvEndTime.setText(TIME_FORMAT.format(endCalendar.getTime()));
+        if (tvStartTime != null && tvEndTime != null && tvDuration != null) {
+            tvStartTime.setText(TIME_FORMAT.format(startCalendar.getTime()));
+            tvEndTime.setText(TIME_FORMAT.format(endCalendar.getTime()));
 
-        long durationMillis = endCalendar.getTimeInMillis() - startCalendar.getTimeInMillis();
-        long durationMinutes = durationMillis / (1000 * 60);
-        long durationHours = durationMinutes / 60;
-        long remainingMinutes = durationMinutes % 60;
+            long durationMillis = endCalendar.getTimeInMillis() - startCalendar.getTimeInMillis();
+            long durationMinutes = durationMillis / (1000 * 60);
+            long durationHours = durationMinutes / 60;
+            long remainingMinutes = durationMinutes % 60;
 
-        String durationText;
-        if (durationHours > 0) {
-            durationText = String.format(Locale.getDefault(),
-                    "Продолжительность: %d ч %d мин", durationHours, remainingMinutes);
-        } else {
-            durationText = String.format(Locale.getDefault(),
-                    "Продолжительность: %d мин", durationMinutes);
+            String durationText;
+            if (durationHours > 0) {
+                durationText = String.format(Locale.getDefault(),
+                        "Продолжительность: %d ч %d мин", durationHours, remainingMinutes);
+            } else {
+                durationText = String.format(Locale.getDefault(),
+                        "Продолжительность: %d мин", durationMinutes);
+            }
+
+            tvDuration.setText(durationText);
         }
-
-        tvDuration.setText(durationText);
     }
 
     private void saveReadingSession() {
         // Проверяем авторизацию
         if (userId == -1) {
-            Toast.makeText(getContext(), "Ошибка авторизации", Toast.LENGTH_SHORT).show();
+            if (getContext() != null) {
+                Toast.makeText(getContext(), "Ошибка авторизации", Toast.LENGTH_SHORT).show();
+            }
             dismiss();
             return;
         }
@@ -174,57 +179,48 @@ public class ReadingSessionDialogFragment extends DialogFragment {
         long durationMillis = endCalendar.getTimeInMillis() - startCalendar.getTimeInMillis();
 
         if (durationMillis <= 0) {
-            Toast.makeText(getContext(),
-                    "Время окончания должно быть позже времени начала",
-                    Toast.LENGTH_SHORT).show();
+            if (getContext() != null) {
+                Toast.makeText(getContext(),
+                        "Время окончания должно быть позже времени начала",
+                        Toast.LENGTH_SHORT).show();
+            }
             return;
         }
 
         long durationMinutes = durationMillis / (1000 * 60);
 
         if (durationMinutes < 1) {
-            Toast.makeText(getContext(),
-                    "Минимальная длительность сессии - 1 минута",
-                    Toast.LENGTH_SHORT).show();
+            if (getContext() != null) {
+                Toast.makeText(getContext(),
+                        "Минимальная длительность сессии - 1 минута",
+                        Toast.LENGTH_SHORT).show();
+            }
             return;
         }
 
         if (durationMinutes > 24 * 60) {
-            Toast.makeText(getContext(),
-                    "Максимальная длительность сессии - 24 часа",
-                    Toast.LENGTH_SHORT).show();
+            if (getContext() != null) {
+                Toast.makeText(getContext(),
+                        "Максимальная длительность сессии - 24 часа",
+                        Toast.LENGTH_SHORT).show();
+            }
             return;
         }
 
         // Создаем и сохраняем сессию
         ReadingSession session = new ReadingSession();
-
-        // Устанавливаем дату сессии на сегодня
-        Calendar today = Calendar.getInstance();
-        Calendar startWithToday = Calendar.getInstance();
-        startWithToday.setTime(startCalendar.getTime());
-        startWithToday.set(Calendar.YEAR, today.get(Calendar.YEAR));
-        startWithToday.set(Calendar.MONTH, today.get(Calendar.MONTH));
-        startWithToday.set(Calendar.DAY_OF_MONTH, today.get(Calendar.DAY_OF_MONTH));
-
-        Calendar endWithToday = Calendar.getInstance();
-        endWithToday.setTime(endCalendar.getTime());
-        endWithToday.set(Calendar.YEAR, today.get(Calendar.YEAR));
-        endWithToday.set(Calendar.MONTH, today.get(Calendar.MONTH));
-        endWithToday.set(Calendar.DAY_OF_MONTH, today.get(Calendar.DAY_OF_MONTH));
-
-        // Если время окончания меньше времени начала, значит оно на следующий день
-        if (endWithToday.before(startWithToday)) {
-            endWithToday.add(Calendar.DAY_OF_MONTH, 1);
-        }
-
-        // ИСПОЛЬЗУЕМ МЕТОД setSessionData
-        session.setSessionData(startWithToday.getTime(), endWithToday.getTime(), userId);
+        session.setStartTime(startCalendar.getTime());
+        session.setEndTime(endCalendar.getTime());
+        session.setUserId(userId);
+        session.setSessionDate(new Date());
+        session.setDurationMinutes(durationMinutes);
 
         // Сохраняем в отдельном потоке
         new Thread(() -> {
             try {
-                database.readingSessionDao().insert(session);
+                if (database != null) {
+                    database.readingSessionDao().insert(session);
+                }
 
                 if (getActivity() != null) {
                     getActivity().runOnUiThread(() -> {
@@ -237,13 +233,23 @@ public class ReadingSessionDialogFragment extends DialogFragment {
                             durationStr = hours + " ч " + mins + " мин";
                         }
 
-                        Toast.makeText(getContext(),
-                                "Сессия чтения сохранена: " + durationStr,
-                                Toast.LENGTH_SHORT).show();
+                        if (getContext() != null) {
+                            Toast.makeText(getContext(),
+                                    "Сессия чтения сохранена: " + durationStr,
+                                    Toast.LENGTH_SHORT).show();
+                        }
 
                         // Обновляем главный экран
                         if (getActivity() instanceof MainActivity) {
                             ((MainActivity) getActivity()).updateDailyProgress();
+                        }
+
+                        // Обновляем календарь, если он открыт
+                        if (getActivity() instanceof MainActivity) {
+                            Fragment currentFragment = ((MainActivity) getActivity()).getCurrentFragment();
+                            if (currentFragment instanceof CalendarFragment) {
+                                ((CalendarFragment) currentFragment).refreshData();
+                            }
                         }
 
                         dismiss();
@@ -253,9 +259,11 @@ public class ReadingSessionDialogFragment extends DialogFragment {
                 e.printStackTrace();
                 if (getActivity() != null) {
                     getActivity().runOnUiThread(() -> {
-                        Toast.makeText(getContext(),
-                                "Ошибка при сохранении сессии",
-                                Toast.LENGTH_SHORT).show();
+                        if (getContext() != null) {
+                            Toast.makeText(getContext(),
+                                    "Ошибка при сохранении сессии",
+                                    Toast.LENGTH_SHORT).show();
+                        }
                     });
                 }
             }
@@ -266,7 +274,7 @@ public class ReadingSessionDialogFragment extends DialogFragment {
     public void onStart() {
         super.onStart();
         // Устанавливаем размеры диалога
-        if (getDialog() != null) {
+        if (getDialog() != null && getDialog().getWindow() != null) {
             int width = ViewGroup.LayoutParams.MATCH_PARENT;
             int height = ViewGroup.LayoutParams.WRAP_CONTENT;
             getDialog().getWindow().setLayout(width, height);

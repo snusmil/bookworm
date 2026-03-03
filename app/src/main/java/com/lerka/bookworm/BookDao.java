@@ -24,7 +24,7 @@ public interface BookDao {
     @Query("SELECT * FROM books WHERE userId = :userId AND isFavorite = 1 ORDER BY addedDate DESC")
     List<Book> getFavoriteBooks(int userId);
 
-    @Query("SELECT * FROM books WHERE userId = :userId AND title LIKE :searchQuery")
+    @Query("SELECT * FROM books WHERE userId = :userId AND title LIKE :searchQuery OR author LIKE :searchQuery ORDER BY addedDate DESC")
     List<Book> searchBooks(int userId, String searchQuery);
 
     @Query("SELECT COUNT(*) FROM books WHERE userId = :userId AND isFavorite = 1")

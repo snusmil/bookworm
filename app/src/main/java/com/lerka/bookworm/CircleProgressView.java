@@ -41,28 +41,28 @@ public class CircleProgressView extends View {
     private void init() {
         // Фоновый круг
         backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        backgroundPaint.setColor(Color.parseColor("#E0E0E0")); // Светло-серый
+        backgroundPaint.setColor(Color.parseColor("#E0E0E0"));
         backgroundPaint.setStyle(Paint.Style.STROKE);
         backgroundPaint.setStrokeWidth(STROKE_WIDTH);
         backgroundPaint.setStrokeCap(Paint.Cap.ROUND);
 
         // Круг прогресса
         progressPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        progressPaint.setColor(Color.parseColor("#4CAF50")); // Зеленый
+        progressPaint.setColor(Color.parseColor("#4CAF50"));
         progressPaint.setStyle(Paint.Style.STROKE);
         progressPaint.setStrokeWidth(STROKE_WIDTH);
         progressPaint.setStrokeCap(Paint.Cap.ROUND);
 
         // Основной текст
         textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        textPaint.setColor(Color.parseColor("#212121")); // Темно-серый
+        textPaint.setColor(Color.parseColor("#212121"));
         textPaint.setTextSize(TEXT_SIZE);
         textPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setFakeBoldText(true);
 
         // Дополнительный текст
         subTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        subTextPaint.setColor(Color.parseColor("#757575")); // Серый
+        subTextPaint.setColor(Color.parseColor("#757575"));
         subTextPaint.setTextSize(SUB_TEXT_SIZE);
         subTextPaint.setTextAlign(Paint.Align.CENTER);
     }
@@ -80,50 +80,47 @@ public class CircleProgressView extends View {
 
         if (viewWidth == 0 || viewHeight == 0) return;
 
-        // Рассчитываем размер круга (отступ для stroke)
-        float padding = STROKE_WIDTH / 2;
-        float size = Math.min(viewWidth, viewHeight) - padding * 2;
-        float left = (viewWidth - size) / 2;
-        float top = (viewHeight - size) / 2;
-        float right = left + size;
-        float bottom = top + size;
+        float centerX = viewWidth / 2f;
+        float centerY = viewHeight / 2f;
 
-        RectF rect = new RectF(left, top, right, bottom);
+        // Рассчитываем размер круга
+        float radius = Math.min(viewWidth, viewHeight) / 2f - STROKE_WIDTH / 2f;
+
+        RectF rect = new RectF(
+                centerX - radius,
+                centerY - radius,
+                centerX + radius,
+                centerY + radius
+        );
 
         // Рисуем фоновый круг
         canvas.drawArc(rect, 0, 360, false, backgroundPaint);
 
         // Рисуем прогресс (начинаем с -90 градусов, чтобы начало было сверху)
-        float sweepAngle = 360 * progress / 100;
-        canvas.drawArc(rect, -90, sweepAngle, false, progressPaint);
+        if (progress > 0) {
+            float sweepAngle = 360 * progress / 100;
+            canvas.drawArc(rect, -90, sweepAngle, false, progressPaint);
+        }
 
         // Рисуем текст в центре
-        float centerX = viewWidth / 2f;
-        float centerY = viewHeight / 2f;
-
-        // Основной текст (процент или минуты)
-        Paint.FontMetrics fm = textPaint.getFontMetrics();
-        float textHeight = fm.descent - fm.ascent;
-        float textOffset = (textHeight / 2) - fm.descent;
-
-        // Если есть дополнительный текст, позиционируем основной выше
         if (!subText.isEmpty()) {
-            canvas.drawText(mainText, centerX, centerY - 10, textPaint);
+            // Основной текст выше
+            Paint.FontMetrics fm = textPaint.getFontMetrics();
+            float textHeight = fm.descent - fm.ascent;
+            float textY = centerY - textHeight / 4;
+            canvas.drawText(mainText, centerX, textY, textPaint);
 
             // Дополнительный текст ниже
             Paint.FontMetrics subFm = subTextPaint.getFontMetrics();
             float subTextHeight = subFm.descent - subFm.ascent;
-            float subTextOffset = (subTextHeight / 2) - subFm.descent;
-            canvas.drawText(subText, centerX, centerY + 25, subTextPaint);
+            float subTextY = centerY + subTextHeight / 2;
+            canvas.drawText(subText, centerX, subTextY, subTextPaint);
         } else {
-            canvas.drawText(mainText, centerX, centerY + textOffset, textPaint);
+            Paint.FontMetrics fm = textPaint.getFontMetrics();
+            float textHeight = fm.descent - fm.ascent;
+            float textY = centerY + textHeight / 4;
+            canvas.drawText(mainText, centerX, textY, textPaint);
         }
-    }
-
-    public void setProgress(float progress) {
-        this.progress = Math.min(100, Math.max(0, progress));
-        this.mainText = String.format("%.0f%%", this.progress);
-        invalidate();
     }
 
     public void setProgress(int current, int goal) {
@@ -155,35 +152,14 @@ public class CircleProgressView extends View {
         }
 
         // Меняем цвет в зависимости от выполнения цели
-        if (current >= goal) {
-            progressPaint.setColor(Color.parseColor("#4CAF50")); // Зеленый - цель выполнена
+        if (current >= goal && goal > 0) {
+            progressPaint.setColor(Color.parseColor("#4CAF50")); // Зеленый
         } else if (current > 0) {
-            progressPaint.setColor(Color.parseColor("#FF9800")); // Оранжевый - читали, но не выполнили
+            progressPaint.setColor(Color.parseColor("#FF9800")); // Оранжевый
         } else {
-            progressPaint.setColor(Color.parseColor("#F44336")); // Красный - не читали
+            progressPaint.setColor(Color.parseColor("#F44336")); // Красный
         }
 
-        invalidate();
-    }
-
-    public void setProgressColor(int color) {
-        progressPaint.setColor(color);
-        invalidate();
-    }
-
-    public void setBackgroundColor(int color) {
-        backgroundPaint.setColor(color);
-        invalidate();
-    }
-
-    public void setTextSize(float size) {
-        textPaint.setTextSize(size);
-        invalidate();
-    }
-
-    public void setStrokeWidth(float width) {
-        backgroundPaint.setStrokeWidth(width);
-        progressPaint.setStrokeWidth(width);
         invalidate();
     }
 }
